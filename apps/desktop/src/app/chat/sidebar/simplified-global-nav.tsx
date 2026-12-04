@@ -68,6 +68,7 @@ import {
   CAPABILITIES_ROUTE,
   CONNECTIONS_ROUTE,
   CRON_ROUTE,
+  isOverlayView,
   NEW_CHAT_ROUTE,
   PROFILES_ROUTE,
   sessionRoute,
@@ -816,7 +817,9 @@ export function SimplifiedGlobalNav({ onNavigate, footer, renderStatus }: Simpli
     pathname === SETTINGS_ROUTE && new URLSearchParams(search).get('agentProfile')
       ? 'profiles'
       : appViewForPath(pathname)
-  const view = focusedSessionIsTile ? 'chat' : routeView
+  // A focused tile makes the rail follow the chat, except under an overlay (Settings): that covers
+  // the whole tree, so Chats must navigate back instead of folding a sidebar nobody can see.
+  const view = focusedSessionIsTile && !isOverlayView(routeView) ? 'chat' : routeView
   const pluginPages = useSimplifiedPluginPages()
   const navPrefs = useContributions(SIDEBAR_NAV_PREFS_AREA)
   const routinesAlert = useRoutinesAlert()
