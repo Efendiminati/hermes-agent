@@ -980,6 +980,8 @@ function Invoke-PhaseStage {
     # fetch needs any-SHA1 upload-pack permission (GitHub grants the
     # equivalent for fetch of reachable commits).
     Invoke-Git @("-C", $ServeRepo, "config", "uploadpack.allowAnySHA1InWant", "true") | Out-Null
+    # Like GitHub: without it the installer's blobless clone silently becomes a full one.
+    Invoke-Git @("-C", $ServeRepo, "config", "uploadpack.allowFilter", "true") | Out-Null
     Write-Host "  serve.git: uploadpack.allowAnySHA1InWant=true (installer commit pin, if any)"
 
     @{ old = $old; old_ref = $oldRef; current = $current; target_label = $targetLabel } |

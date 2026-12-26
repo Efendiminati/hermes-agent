@@ -1,0 +1,19 @@
+# Throwaway: one real Windows desktop update, installed at OLD and updated through the app's button.
+name: claude update e2e
+
+on:
+  push:
+    branches: [claude/update-e2e]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    uses: ./.github/workflows/install-e2e-windows-run.yml
+    with:
+      install-method: installer-script+desktop
+      update-method: open-app-update
+      install-ref: c0dbe094b707837eba1f0c6c7a612c937cbcb132
+      update-ref: 715b77529558861d0130df7ba15aa070a57c0aa5
+      leg-id: background-download

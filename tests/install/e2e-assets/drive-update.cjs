@@ -121,6 +121,21 @@ async function main() {
   await openAbout(page, { log, shot, prepare: () => prepareWindowForInput(app, page) })
   const updateNow = await waitForUpdate(page, { log, shot })
 
+  // The background download must finish while the app is still open.
+  const desktopLog = path.join(process.env.HERMES_HOME, 'logs', 'desktop.log')
+  const downloaded = `${targetSha.slice(0, 10)} is downloaded`
+  const downloadDeadline = Date.now() + 180_000
+
+  while (!(fs.existsSync(desktopLog) && fs.readFileSync(desktopLog, 'utf8').includes(downloaded))) {
+    if (Date.now() > downloadDeadline) {
+      throw new Error('the background download did not finish within 180s')
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 500))
+  }
+
+  log(`background download finished while the app was open: ${downloaded}`)
+
   let appClosed = false
   app.on('close', () => {
     appClosed = true
