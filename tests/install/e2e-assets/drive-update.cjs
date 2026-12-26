@@ -136,6 +136,24 @@ async function main() {
 
   log(`background download finished while the app was open: ${downloaded}`)
 
+  // With lazy fetching off, git can compare the two versions only if every changed file is already here.
+  const { spawnSync } = require('node:child_process')
+
+  const git = (...args) =>
+    spawnSync(process.env.HERMES_E2E_REAL_GIT, ['-C', root, ...args], {
+      encoding: 'utf8',
+      env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
+      maxBuffer: 256 * 1024 * 1024
+    })
+
+  const filter = git('config', '--get', 'remote.origin.partialclonefilter').stdout.trim()
+  const offline = git('diff', '--binary', '--no-ext-diff', '--no-textconv', 'HEAD', targetSha)
+  log(`clone filter: ${filter || 'none (full clone)'}; offline diff rc=${offline.status} bytes=${offline.stdout.length}`)
+
+  if (offline.status !== 0) {
+    throw new Error(`files are still missing after the background download: ${offline.stderr.slice(0, 300)}`)
+  }
+
   let appClosed = false
   app.on('close', () => {
     appClosed = true

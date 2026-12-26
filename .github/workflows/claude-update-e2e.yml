@@ -15,5 +15,5 @@ jobs:
       install-method: installer-script+desktop
       update-method: open-app-update
       install-ref: c0dbe094b707837eba1f0c6c7a612c937cbcb132
-      update-ref: 715b77529558861d0130df7ba15aa070a57c0aa5
+      update-ref: e7f5c657742d74c6b01db7fb624ed6c1878abffd
       leg-id: background-download
